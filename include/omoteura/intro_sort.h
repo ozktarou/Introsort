@@ -14,7 +14,7 @@
 
 #define OMOTEURA_INTROSORT_VERSION_MAJOR 1
 #define OMOTEURA_INTROSORT_VERSION_MINOR 0
-#define OMOTEURA_INTROSORT_VERSION_PATCH 0
+#define OMOTEURA_INTROSORT_VERSION_PATCH 1
 
 #define OMOTEURA_INTROSORT_TO_VERSION(major, minor, patch) (major * 10000 + minor * 100 + patch)
 #define OMOTEURA_INTROSORT_VERSION        \
@@ -25,16 +25,6 @@
 
 namespace omoteura
 {
-    //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
-    // insertion_sort<RandomAccessIterator>
-    //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
-    template <typename RandomAccessIterator>
-    void insertion_sort(RandomAccessIterator first, RandomAccessIterator last)
-    {
-        using T = typename std::iterator_traits<RandomAccessIterator>::value_type;
-        insertion_sort(first, last, std::less<T>{});
-    }
-
     //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
     // insertion_sort<RandomAccessIterator, Compare>
     //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
@@ -76,24 +66,18 @@ namespace omoteura
         }
     }
 
+    //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
+    // insertion_sort<RandomAccessIterator>
+    //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
+    template <typename RandomAccessIterator>
+    void insertion_sort(RandomAccessIterator first, RandomAccessIterator last)
+    {
+        using T = typename std::iterator_traits<RandomAccessIterator>::value_type;
+        insertion_sort(first, last, std::less<T>{});
+    }
+
     namespace detail
     {
-        //---------+---------+---------+---------+---------+---------+---------+---------+---------+
-        // make_heap<RandomAccessIterator, Compare>
-        //---------+---------+---------+---------+---------+---------+---------+---------+---------+
-        template <typename RandomAccessIterator, typename Compare>
-        void make_heap(RandomAccessIterator first,
-                       typename std::iterator_traits<RandomAccessIterator>::difference_type n,
-                       Compare comp)
-        {
-            using Diff = typename std::iterator_traits<RandomAccessIterator>::difference_type;
-            assert(n >= 2);
-            for (Diff i{n / 2}; i > 0; --i)
-            {
-                down_heap(first, n, i - 1, comp);
-            }
-        }
-
         //---------+---------+---------+---------+---------+---------+---------+---------+---------+
         // down_heap<RandomAccessIterator, Compare>
         //---------+---------+---------+---------+---------+---------+---------+---------+---------+
@@ -134,17 +118,23 @@ namespace omoteura
                 throw;
             }
         }
-    } // namespace detail
 
-    //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
-    // heap_sort<RandomAccessIterator>
-    //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
-    template <typename RandomAccessIterator>
-    void heap_sort(RandomAccessIterator first, RandomAccessIterator last)
-    {
-        using T = typename std::iterator_traits<RandomAccessIterator>::value_type;
-        heap_sort(first, last, std::less<T>{});
-    }
+        //---------+---------+---------+---------+---------+---------+---------+---------+---------+
+        // make_heap<RandomAccessIterator, Compare>
+        //---------+---------+---------+---------+---------+---------+---------+---------+---------+
+        template <typename RandomAccessIterator, typename Compare>
+        void make_heap(RandomAccessIterator first,
+                       typename std::iterator_traits<RandomAccessIterator>::difference_type n,
+                       Compare comp)
+        {
+            using Diff = typename std::iterator_traits<RandomAccessIterator>::difference_type;
+            assert(n >= 2);
+            for (Diff i{n / 2}; i > 0; --i)
+            {
+                down_heap(first, n, i - 1, comp);
+            }
+        }
+    } // namespace detail
 
     //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
     // heap_sort<RandomAccessIterator, Compare>
@@ -168,13 +158,13 @@ namespace omoteura
     }
 
     //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
-    // quick_sort<RandomAccessIterator>
+    // heap_sort<RandomAccessIterator>
     //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
     template <typename RandomAccessIterator>
-    void quick_sort(RandomAccessIterator first, RandomAccessIterator last)
+    void heap_sort(RandomAccessIterator first, RandomAccessIterator last)
     {
         using T = typename std::iterator_traits<RandomAccessIterator>::value_type;
-        quick_sort(first, last, std::less<T>{});
+        heap_sort(first, last, std::less<T>{});
     }
 
     //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
@@ -233,6 +223,16 @@ namespace omoteura
             quick_sort(first, i, comp);
             quick_sort(i + 1, last, comp);
         }
+    }
+
+    //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
+    // quick_sort<RandomAccessIterator>
+    //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
+    template <typename RandomAccessIterator>
+    void quick_sort(RandomAccessIterator first, RandomAccessIterator last)
+    {
+        using T = typename std::iterator_traits<RandomAccessIterator>::value_type;
+        quick_sort(first, last, std::less<T>{});
     }
 
     namespace detail
@@ -307,16 +307,6 @@ namespace omoteura
     } // namespace detail
 
     //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
-    // intro_sort<RandomAccessIterator>
-    //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
-    template <typename RandomAccessIterator>
-    void intro_sort(RandomAccessIterator first, RandomAccessIterator last)
-    {
-        using T = typename std::iterator_traits<RandomAccessIterator>::value_type;
-        intro_sort(first, last, std::less<T>{});
-    }
-
-    //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
     // intro_sort<RandomAccessIterator, Compare>
     //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
     template <typename RandomAccessIterator, typename Compare>
@@ -325,5 +315,15 @@ namespace omoteura
         int depthLimit = 2 * static_cast<int>(std::log2(
                                  std::max(1.0, static_cast<double>(last - first))));
         detail::intro_sort_impl(first, last, comp, depthLimit);
+    }
+
+    //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
+    // intro_sort<RandomAccessIterator>
+    //---+---------+---------+---------+---------+---------+---------+---------+---------+---------+
+    template <typename RandomAccessIterator>
+    void intro_sort(RandomAccessIterator first, RandomAccessIterator last)
+    {
+        using T = typename std::iterator_traits<RandomAccessIterator>::value_type;
+        intro_sort(first, last, std::less<T>{});
     }
 } // namespace omoteura
