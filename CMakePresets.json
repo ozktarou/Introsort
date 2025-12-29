@@ -7,11 +7,33 @@
     },
     "configurePresets": [
         {
-            "name": "Build-Windows-x64",
+            "name": "Config-Windows-x64",
             "binaryDir": "${sourceDir}/build",
             "toolset": "host=x64",
             "architecture": "x64",
             "cacheVariables": {
+                "ENABLE_EXAMPLE": "ON",
+                "ENABLE_TEST": "ON"
+            }
+        },
+        {
+            "name": "Config-Mac-arm64-Release",
+            "binaryDir": "${sourceDir}/build/Release",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_OSX_ARCHITECTURES": "arm64",
+                "CMAKE_OSX_DEPLOYMENT_TARGET": "13.0",
+                "ENABLE_EXAMPLE": "ON",
+                "ENABLE_TEST": "ON"
+            }
+        },
+        {
+            "name": "Config-Mac-arm64-Debug",
+            "binaryDir": "${sourceDir}/build/Debug",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_OSX_ARCHITECTURES": "arm64",
+                "CMAKE_OSX_DEPLOYMENT_TARGET": "13.0",
                 "ENABLE_EXAMPLE": "ON",
                 "ENABLE_TEST": "ON"
             }
@@ -20,12 +42,22 @@
     "buildPresets": [
         {
             "name": "Build-Windows-x64-Release",
-            "configurePreset": "Build-Windows-x64",
+            "configurePreset": "Config-Windows-x64",
             "configuration": "Release"
         },
         {
             "name": "Build-Windows-x64-Debug",
-            "configurePreset": "Build-Windows-x64",
+            "configurePreset": "Config-Windows-x64",
+            "configuration": "Debug"
+        },
+        {
+            "name": "Build-Mac-arm64-Release",
+            "configurePreset": "Config-Mac-arm64-Release",
+            "configuration": "Release"
+        },
+        {
+            "name": "Build-Mac-arm64-Debug",
+            "configurePreset": "Config-Mac-arm64-Debug",
             "configuration": "Debug"
         }
     ]
